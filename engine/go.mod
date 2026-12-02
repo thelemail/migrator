@@ -9,8 +9,8 @@ require (
 	github.com/emersion/go-sasl v0.0.0-20241020182733-b788ff22d5a6
 	github.com/gofrs/flock v0.13.1
 	github.com/google/uuid v1.6.0
-	github.com/thelemail/export-tool v0.5.0
-	github.com/thelemail/trust v0.6.0
+	github.com/thelemail/export-tool v0.6.0
+	github.com/thelemail/trust v0.20.0
 	golang.org/x/net v0.62.0
 )
 
@@ -35,7 +35,7 @@ require (
 	github.com/go-json-experiment/json v0.0.0-20260213210345-44df1a37e875 // indirect
 	github.com/gtank/ristretto255 v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/thelemail/go-crypto v0.2.0 // indirect
+	github.com/thelemail/go-crypto v0.3.0 // indirect
 	golang.org/x/crypto v0.58.0 // indirect
 	golang.org/x/mod v0.42.0 // indirect
 	golang.org/x/sync v0.24.0 // indirect
