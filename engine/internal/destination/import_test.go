@@ -16,6 +16,7 @@ import (
 	"github.com/thelemail/migrator/engine/internal/session"
 	"github.com/thelemail/trust/attframe"
 	"github.com/thelemail/trust/pgp"
+	"github.com/thelemail/trust/profile"
 )
 
 var example = []byte(strings.Join([]string{
@@ -30,7 +31,7 @@ var example = []byte(strings.Join([]string{
 }, "\r\n"))
 
 func TestImportWireRoundTrip(t *testing.T) {
-	key, err := pgp.Generate("Bob", "bob@example.org", time.Now().Add(-time.Hour))
+	key, err := pgp.Generate(profile.MailClassicV1, "Bob", "bob@example.org", time.Now().Add(-time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +112,7 @@ func TestImportWireRoundTrip(t *testing.T) {
 	}
 	decrypt := func(cipher []byte) []byte {
 		t.Helper()
-		opened, err := pgp.Decrypt([]*pgp.Key{key}, cipher, nil)
+		opened, err := pgp.Open(pgp.Storage, []*pgp.Key{key}, cipher, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
