@@ -11,16 +11,22 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/thelemail/trust"
 	"github.com/thelemail/trust/tlog"
 )
 
 var ErrKeysUnverified = errors.New("the destination account keys could not be verified")
 
 type directoryEntry struct {
+	PublicKeyArmored string      `json:"publicKeyArmored"`
+	PQKey            *pqKeyEntry `json:"pqKey"`
+	Statement        []byte      `json:"directoryStatementRaw"`
+	Signature        string      `json:"directorySignature"`
+	Proof            string      `json:"tlogProof"`
+}
+
+type pqKeyEntry struct {
 	PublicKeyArmored string `json:"publicKeyArmored"`
-	Statement        []byte `json:"directoryStatementRaw"`
-	Signature        string `json:"directorySignature"`
-	Proof            string `json:"tlogProof"`
 }
 
 func VerifyImport(ctx context.Context, s *Session) error {
@@ -73,11 +79,15 @@ func verifyEntry(entry directoryEntry, email, account string, fingerprint []byte
 	if err != nil {
 		return err
 	}
-	result, err := directory.VerifyDirectory(entry.Statement, entry.Signature, entry.PublicKeyArmored, email)
+	served := map[string]string{trust.ScopeExternal: entry.PublicKeyArmored}
+	if entry.PQKey != nil {
+		served[trust.ScopeInternalPQ] = entry.PQKey.PublicKeyArmored
+	}
+	result, err := directory.VerifyDirectory(entry.Statement, entry.Signature, served, email)
 	if err != nil {
 		return fmt.Errorf("verify signed mailbox key: %w", err)
 	}
-	if result.Statement.AccountID != account || result.Statement.KeyFingerprint != hex.EncodeToString(fingerprint) {
+	if result.Statement.AccountID != account || writeKey(*result.Statement).KeyFingerprint != hex.EncodeToString(fingerprint) {
 		return errors.New("the verified mailbox key does not match the unlocked account")
 	}
 	transparency, err := transparencyVerifier()
@@ -89,6 +99,13 @@ func verifyEntry(entry directoryEntry, email, account string, fingerprint []byte
 		return fmt.Errorf("verify mailbox key transparency proof: %w", err)
 	}
 	return nil
+}
+
+func writeKey(stmt trust.Statement) trust.StatementKey {
+	if k, ok := stmt.Key(trust.ScopeInternalPQ); ok {
+		return k
+	}
+	return stmt.External()
 }
 
 type StatusError struct {

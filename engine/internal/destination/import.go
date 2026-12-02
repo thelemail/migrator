@@ -92,6 +92,11 @@ type client struct {
 	do func(*http.Request) (*http.Response, error)
 }
 
+func seal(key *pgp.Key, data []byte) ([]byte, error) {
+	profileID, _ := pgp.ProfileForRecipients([]*pgp.Key{key}, time.Now())
+	return pgp.Seal(profileID, pgp.Storage, data, []*pgp.Key{key}, nil, false)
+}
+
 func Import(ctx context.Context, s *session.Session, raw []byte, placement *Placement, internalDate time.Time) (bool, error) {
 	if s == nil || s.AccountID == "" {
 		return false, fmt.Errorf("sign in to the destination mailbox first")
@@ -115,7 +120,7 @@ func (s client) importMessage(ctx context.Context, raw []byte, placement *Placem
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		return pgp.Encrypt(data, []*pgp.Key{key}, nil, false)
+		return seal(key, data)
 	}
 	data, err := json.Marshal(m.preview)
 	if err != nil {

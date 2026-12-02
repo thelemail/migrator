@@ -101,7 +101,7 @@ func (tree *folders) ensure(ctx context.Context, c client, key []byte, path []st
 		if err != nil {
 			return "", err
 		}
-		sealed, err := pgp.Encrypt(plain, []*pgp.Key{pub}, nil, false)
+		sealed, err := seal(pub, plain)
 		if err != nil {
 			return "", err
 		}

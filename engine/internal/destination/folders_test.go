@@ -13,10 +13,11 @@ import (
 
 	"github.com/thelemail/migrator/engine/internal/session"
 	"github.com/thelemail/trust/pgp"
+	"github.com/thelemail/trust/profile"
 )
 
 func TestNestedFoldersUseExistingParentAndEncryptedNames(t *testing.T) {
-	key, err := pgp.Generate("Owner", "owner@example.test", time.Now().Add(-time.Hour))
+	key, err := pgp.Generate(profile.MailClassicV1, "Owner", "owner@example.test", time.Now().Add(-time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +30,7 @@ func TestNestedFoldersUseExistingParentAndEncryptedNames(t *testing.T) {
 	var created []createCollection
 	var list []collection
 	open := func(cipher []byte) (string, error) {
-		opened, err := pgp.Decrypt([]*pgp.Key{key}, cipher, nil)
+		opened, err := pgp.Open(pgp.Storage, []*pgp.Key{key}, cipher, nil)
 		if err != nil {
 			return "", err
 		}
@@ -42,7 +43,7 @@ func TestNestedFoldersUseExistingParentAndEncryptedNames(t *testing.T) {
 		}
 		return meta.N, nil
 	}
-	sealed, err := pgp.Encrypt([]byte(`{"n":"Clients","c":null}`), []*pgp.Key{key}, nil, false)
+	sealed, err := seal(key, []byte(`{"n":"Clients","c":null}`))
 	if err != nil {
 		t.Fatal(err)
 	}
